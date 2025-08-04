@@ -110,9 +110,7 @@ void main() {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
-            body: MyVideoPlayer(
-              videoUrl: 'https://example.com/video.mp4',
-            ),
+            body: MyVideoPlayer(videoUrl: 'https://example.com/video.mp4'),
           ),
         ),
       );

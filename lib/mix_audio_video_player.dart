@@ -324,14 +324,14 @@ class _MyVideoPlayerState extends State<MyVideoPlayer> {
       // Player might not be initialized yet
       debugPrint('Player not initialized during dispose: $e');
     }
-    
+
     try {
       audioPlayer?.dispose();
     } catch (e) {
       // Audio player might not be initialized yet
       debugPrint('Audio player not initialized during dispose: $e');
     }
-    
+
     super.dispose();
   }
 }

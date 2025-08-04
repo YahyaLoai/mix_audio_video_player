@@ -40,27 +40,26 @@ void main() {
       expect(find.byType(MyVideoPlayer), findsOneWidget);
     });
 
-    testWidgets(
-      'should handle callback parameter',
-      (WidgetTester tester) async {
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: MyVideoPlayer(
-                videoUrl: 'https://example.com/video.mp4',
-                audioUrl: 'https://example.com/audio.mp3',
-                onPlayingChanged: (playing) {
-                  // Callback function
-                },
-              ),
+    testWidgets('should handle callback parameter', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: MyVideoPlayer(
+              videoUrl: 'https://example.com/video.mp4',
+              audioUrl: 'https://example.com/audio.mp3',
+              onPlayingChanged: (playing) {
+                // Callback function
+              },
             ),
           ),
-        );
+        ),
+      );
 
-        // Should not throw any errors
-        expect(find.byType(MyVideoPlayer), findsOneWidget);
-      },
-    );
+      // Should not throw any errors
+      expect(find.byType(MyVideoPlayer), findsOneWidget);
+    });
 
     testWidgets('should handle local video path', (WidgetTester tester) async {
       await tester.pumpWidget(
