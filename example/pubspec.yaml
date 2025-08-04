@@ -1,0 +1,26 @@
+name: mix_audio_video_player_example
+description: "Example app for mix_audio_video_player package"
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.8.1
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  mix_audio_video_player:
+    path: ../
+  audio_session: ^0.2.2
+  media_kit: ^1.2.0
+  media_kit_video: ^1.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true 

@@ -1,0 +1,28 @@
+name: mix_audio_video_player
+description: "Advanced video and audio player for Flutter that supports synchronization between video and audio"
+version: 0.0.1
+homepage: https://github.com/YahyaLoai/mix_audio_video_player
+repository: https://github.com/YahyaLoai/mix_audio_video_player
+issue_tracker: https://github.com/YahyaLoai/mix_audio_video_player/issues
+documentation: https://github.com/YahyaLoai/mix_audio_video_player#readme
+
+environment:
+  sdk: ^3.8.1
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  audio_session: ^0.2.2
+  media_kit: ^1.2.0
+  media_kit_video: ^1.2.0
+  
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+
