@@ -35,10 +35,10 @@ class MyVideoPlayer extends StatefulWidget {
 /// State class for the video player widget
 class _MyVideoPlayerState extends State<MyVideoPlayer> {
   /// Main video player instance
-  late final Player player;
+  Player? player;
 
   /// Video controller for UI integration
-  late final VideoController controller;
+  VideoController? controller;
 
   /// Flag indicating if player is fully initialized
   bool isInitialized = false;
@@ -102,7 +102,7 @@ class _MyVideoPlayerState extends State<MyVideoPlayer> {
 
       // Create player instances
       player = Player();
-      controller = VideoController(player);
+      controller = VideoController(player!);
       audioPlayer = Player();
 
       // Handle local file loading if specified
@@ -115,8 +115,9 @@ class _MyVideoPlayerState extends State<MyVideoPlayer> {
           // );
           // videoFile = result.$2;
           // audioFile = result.$1;
-        } catch (e, s) {
-          print('Error reading file: $e');
+        } catch (e) {
+          // Log error for debugging
+          debugPrint('Error reading file: $e');
         }
       }
 
@@ -124,16 +125,16 @@ class _MyVideoPlayerState extends State<MyVideoPlayer> {
       if (videoFile != null && audioFile != null) {
         // Use local files if available
         await audioPlayer!.open(Media(audioFile!.path), play: false);
-        await player.open(Media(videoFile!.path), play: true);
-        await player.setVolume(
+        await player!.open(Media(videoFile!.path), play: true);
+        await player!.setVolume(
           0,
         ); // Mute video audio since we have separate audio
       } else {
         // Use remote URLs
         await audioPlayer!.open(Media(widget.audioUrl!), play: false);
-        await player.open(Media(widget.videoUrl!), play: true);
+        await player!.open(Media(widget.videoUrl!), play: true);
         if (widget.audioUrl != null) {
-          await player.setVolume(
+          await player!.setVolume(
             0,
           ); // Mute video audio if separate audio is provided
         }
@@ -152,7 +153,7 @@ class _MyVideoPlayerState extends State<MyVideoPlayer> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text("Error loading video")));
+        ).showSnackBar(const SnackBar(content: Text('Error loading video')));
       }
     } finally {
       // Hide loading indicator
@@ -166,7 +167,7 @@ class _MyVideoPlayerState extends State<MyVideoPlayer> {
   /// Handles playing state changes and buffering events
   void setupListeners() {
     // Listen for playing state changes
-    player.stream.playing.listen((playing) {
+    player!.stream.playing.listen((playing) {
       // Notify parent widget of playing state change
       widget.onPlayingChanged?.call(playing);
 
@@ -179,7 +180,7 @@ class _MyVideoPlayerState extends State<MyVideoPlayer> {
     });
 
     // Listen for buffering state changes
-    player.stream.buffering.listen((buffering) {
+    player!.stream.buffering.listen((buffering) {
       setState(() {
         isBuffering = buffering;
       });
@@ -187,7 +188,7 @@ class _MyVideoPlayerState extends State<MyVideoPlayer> {
       // Pause audio during buffering to maintain synchronization
       if (buffering) {
         audioPlayer?.pause();
-      } else if (player.state.playing && !buffering) {
+      } else if (player!.state.playing && !buffering) {
         audioPlayer?.play();
       }
     });
@@ -199,8 +200,8 @@ class _MyVideoPlayerState extends State<MyVideoPlayer> {
     if (audioPlayer == null) return;
 
     // Listen for video position changes
-    player.stream.position.listen((position) {
-      if (player.state.playing) {
+    player!.stream.position.listen((position) {
+      if (player!.state.playing) {
         // Calculate drift between video and audio positions
         final videoDuration = position.inMilliseconds;
         final audioDuration = audioPlayer!.state.position.inMilliseconds;
@@ -211,7 +212,7 @@ class _MyVideoPlayerState extends State<MyVideoPlayer> {
           setState(() {
             syncDrift = drift;
           });
-          audioPlayer!.seek(player.state.position);
+          audioPlayer!.seek(player!.state.position);
         }
       }
     });
@@ -222,7 +223,7 @@ class _MyVideoPlayerState extends State<MyVideoPlayer> {
   Future<void> setPlaybackSpeed(double speed) async {
     try {
       // Set speed for video player
-      await player.setRate(speed);
+      await player!.setRate(speed);
 
       // Update state with new speed
       setState(() {
@@ -232,7 +233,7 @@ class _MyVideoPlayerState extends State<MyVideoPlayer> {
       // Show error message if speed change fails
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Error changing playback speed")),
+          const SnackBar(content: Text('Error changing playback speed')),
         );
       }
     }
@@ -288,7 +289,7 @@ class _MyVideoPlayerState extends State<MyVideoPlayer> {
 
     // Show error message if initialization failed
     if (!isInitialized) {
-      return const Center(child: Text("Cannot play video"));
+      return const Center(child: Text('Cannot play video'));
     }
 
     // Build video player widget with proper aspect ratio
@@ -299,7 +300,7 @@ class _MyVideoPlayerState extends State<MyVideoPlayer> {
         children: [
           // Main video widget with adaptive controls
           Video(
-            controller: controller,
+            controller: controller!,
             controls: AdaptiveVideoControls,
             fill: Colors.black,
           ),
@@ -317,8 +318,20 @@ class _MyVideoPlayerState extends State<MyVideoPlayer> {
   @override
   void dispose() {
     // Clean up player resources to prevent memory leaks
-    player.dispose();
-    audioPlayer?.dispose();
+    try {
+      player?.dispose();
+    } catch (e) {
+      // Player might not be initialized yet
+      debugPrint('Player not initialized during dispose: $e');
+    }
+    
+    try {
+      audioPlayer?.dispose();
+    } catch (e) {
+      // Audio player might not be initialized yet
+      debugPrint('Audio player not initialized during dispose: $e');
+    }
+    
     super.dispose();
   }
 }

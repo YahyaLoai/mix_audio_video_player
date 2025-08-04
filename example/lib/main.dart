@@ -9,13 +9,11 @@ class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Mix Audio Video Player Example',
-      theme: ThemeData(primarySwatch: Colors.blue, useMaterial3: true),
-      home: const VideoPlayerExample(),
-    );
-  }
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'Mix Audio Video Player Example',
+    theme: ThemeData(primarySwatch: Colors.blue, useMaterial3: true),
+    home: const VideoPlayerExample(),
+  );
 }
 
 class VideoPlayerExample extends StatefulWidget {
